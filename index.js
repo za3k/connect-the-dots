@@ -12,7 +12,7 @@ function getScale() {
     return $("canvas")[0].width
 }
 
-var a = 0
+var mousePos = null
 function redraw() {
     const scale = getScale()
     const ctx = getContext()
@@ -55,7 +55,7 @@ function redraw() {
         // Draw a large circle there
         ctx.beginPath()
         ctx.arc(point.x*scale, point.y*scale, 3, 0, 2*Math.PI)
-        ctx.fillStyle = "red"
+        ctx.fillStyle = "darkgreen"
         ctx.fill()
     }
 
@@ -65,6 +65,29 @@ function redraw() {
         ctx.lineWidth = 2
         ctx.moveTo(points[0].x*scale, points[0].y*scale)
         for (const point of points.slice(1)) ctx.lineTo(point.x*scale, point.y*scale)
+        ctx.stroke()
+    }
+
+    // Show a preview of where the mouse is currently
+    if (mousePos) {
+
+        ctx.lineWidth = 2
+        ctx.strokeStyle = "grey";
+        ctx.setLineDash([5,5])
+        ctx.beginPath()
+        ctx.moveTo(points[points.length-1].x*scale, points[points.length-1].y*scale)
+        ctx.lineTo(mousePos.x*scale, mousePos.y*scale)
+        ctx.stroke()
+        
+        ctx.setLineDash([])
+        ctx.fillStyle = "darkgreen"
+
+        ctx.beginPath()
+        ctx.arc(mousePos.x*scale, mousePos.y*scale, 5, 0, 2*Math.PI)
+        ctx.fill()
+
+        ctx.beginPath()
+        ctx.arc(mousePos.x*scale, mousePos.y*scale, 5, 0, 2*Math.PI)
         ctx.stroke()
     }
 }
@@ -100,6 +123,15 @@ function bindEvents() {
     })
 
     $("canvas").on("resize", resize)
+
+    $("canvas").on("mousemove", (ev) => {
+        const width = $("canvas").width()
+        mousePos = {
+            x: ev.originalEvent.offsetX / width,
+            y: ev.originalEvent.offsetY / width,
+        }
+        redraw()
+    })
 }
 
 load()
