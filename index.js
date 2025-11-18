@@ -48,7 +48,8 @@ function redraw() {
 
         ctx.beginPath()
         if (distance < 0) {
-
+            ctx.arc(point.x*scale, point.y*scale, 5, 0, 2*Math.PI)
+            ctx.fillStyle = "RGBA(0,0,0,0.2)" // Okay fine, we'll let you do it the right way
         } else if (distance == 0) { // Current point
             ctx.arc(point.x*scale, point.y*scale, 12, 0, 2*Math.PI)
             ctx.fillStyle = "blue"
@@ -72,7 +73,7 @@ function redraw() {
             ctx.fillStyle = "black"
             ctx.fillText(`${i+1}`, label.x, label.y)
         } else { // Hide later numbers? Nah.
-            ctx.arc(point.x*scale, point.y*scale, 6, 0, 2*Math.PI)
+            ctx.arc(point.x*scale, point.y*scale, 5, 0, 2*Math.PI)
             ctx.fillStyle = "black"
         }
         ctx.fill()
