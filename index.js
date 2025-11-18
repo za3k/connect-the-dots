@@ -70,14 +70,15 @@ function redraw() {
 
     // Show a preview of where the mouse is currently
     if (mousePos) {
-
-        ctx.lineWidth = 2
-        ctx.strokeStyle = "grey";
-        ctx.setLineDash([5,5])
-        ctx.beginPath()
-        ctx.moveTo(points[points.length-1].x*scale, points[points.length-1].y*scale)
-        ctx.lineTo(mousePos.x*scale, mousePos.y*scale)
-        ctx.stroke()
+        if (points.length > 0) {
+            ctx.lineWidth = 2
+            ctx.strokeStyle = "grey";
+            ctx.setLineDash([5,5])
+            ctx.beginPath()
+            ctx.moveTo(points[points.length-1].x*scale, points[points.length-1].y*scale)
+            ctx.lineTo(mousePos.x*scale, mousePos.y*scale)
+            ctx.stroke()
+        }
         
         ctx.setLineDash([])
         ctx.fillStyle = "darkgreen"
@@ -112,6 +113,12 @@ function addPoint(point) {
     redraw()
 }
 
+function distance(p1, p2) {
+    const dx = p1.x-p2.x
+    const dy = p1.y-p2.y
+    return Math.sqrt(dx*dx + dy*dy)
+}
+
 function bindEvents() {
     $("canvas").on("click", (ev) => {
         const width = $("canvas").width()
@@ -130,6 +137,20 @@ function bindEvents() {
             x: ev.originalEvent.offsetX / width,
             y: ev.originalEvent.offsetY / width,
         }
+
+        var closestPoint = null
+        var closestDistance = 999999999
+        for (const point of POINTS) {
+            const d = distance(point, mousePos)
+            if (d < closestDistance) {
+                closestDistance = d
+                closestPoint = point
+            }
+        }
+
+        const snapDistance = 8 / width
+        if (closestDistance < snapDistance) mousePos = closestPoint
+
         redraw()
     })
 }
